@@ -25,8 +25,8 @@ $ sudo groupadd redis
 $ sudo useradd -s /sbin/nologin -M -g redis redis
 ```
 
-### redis のログ出力先を作成
-ログの出力先を作成し、redis ユーザに書き込み権限を付与します  
+### redis のログ出力ディレクトリ作成
+ログ出力先を作成して redis ユーザの書き込み権限を付与します  
 ```
 $ sudo mkdir /var/log/redis
 $ sudo chmod 755 /var/log/redis
@@ -35,7 +35,7 @@ $ sudo chown redis:redis /var/log/redis
 
 ### redis 設定ファイルの作成
 用意された設定ファイルをコピーして利用します  
-のちに、1台のサーバで（ポートを変更して redis を）複数インスタンス起動させるため、混乱を避けるために設定ファイル格納用のディレクトリを新規に作成し、起動ポート名でファイル名を作成します  
+のちに複数インスタンスとするため、混乱を避けるため新たに設定ファイル格納ディレクトリを作成し、起動するポート名で設定ファイルを作成します  
 ```
 $ sudo mkdir /etc/redis
 $ sudo chown redis.redis /etc/redis
@@ -43,10 +43,9 @@ $ sudo chown redis.redis /etc/redis
 $ sudo cp -p ./redis-2.8.*/redis.conf /etc/redis/6379.conf
 $ sudo vi /etc/redis/6379.conf
 ```
-変更箇所は以下のとおりです  
-デーモン起動の指定とログ出力場所を変更します  
-また bind にIPアドレスを指定することで接続サーバを制限することが可能です  
-まずは 0.0.0.0 （または bindをコメントアウト） し、無制限接続としておきます  
+デーモン指定とログの出力場所を変更します  
+bind にIPアドレスをセットすることで接続するサーバを制限することが可能です  
+構築時は 0.0.0.0 （またはコメントアウト） にし、接続制限を無効にしておきます  
 ```
 daemonize yes
 bind 0.0.0.0
@@ -54,13 +53,13 @@ pidfile /var/run/redis_6379.pid
 logfile "/var/log/redis/6379.log"
 ```
 ### redis の起動確認
-redis を起動します
+以下コマンドで redis の起動確認をおこないます  
 ```
 $ sudo -u redis sh -c "/usr/local/bin/redis-server /etc/redis/6379.conf"
 $ ps -e | grep redis
   3706 ?  00:00:00 redis-server　　★ 出力されることを確認します
 ```
-redis に接続します
+redis に接続します  
 ```
 $ /usr/local/bin/redis-cli -p 6379
 ```
@@ -71,7 +70,7 @@ redis の PING コマンドで起動と接続を確認します
 PONG　　　★ PONG が返却されることを確認します
 ```
 
-redis サーバを終了させます
+redis サーバを終了させます  
 ```
 127.0.0.1:6379> shutdown
 127.0.0.1:6379> ping
@@ -88,11 +87,11 @@ $ sudo cp -p ./redis-2.8.*/utils/redis_init_script /etc/init.d/redis
 $ sudo vi /etc/init.d/redis
 ```
 起動/終了の順番は、環境にあわせて適宜変更してください  
-[CentOS5/6,Fedora]
+[CentOS5/6,Fedora]  
 ```
 # chkconfig: 345 70 15
 ```
-[Debian/Ubuntu]
+[Debian/Ubuntu]  
 ```
 ### BEGIN INIT INFO
 # Provides: redis6379
@@ -105,7 +104,7 @@ $ sudo vi /etc/init.d/redis
 ### END INIT INFO
 ```
 
-スクリプトで起動と終了ができることを確認します
+スクリプトで起動と終了ができることを確認します  
 ```
 $ sudo /etc/init.d/redis start
 $ ps -e | grep redis
@@ -122,14 +121,14 @@ $ /usr/local/bin/redis-cli -p 6379
 Could not connect to Redis at 127.0.0.1:6379: Connection refused
 ```
 
-### redis の自動起動登録
-[CentOS5/6,Fedora]
+### redis の自動起動登録  
+[CentOS5/6,Fedora]  
 ```
 $ sudo chkconfig redis on
 $ chkconfig --list | grep redis
 redis  0:off  1:off  2:on  3:on  4:on  5:on  6:off
 ```
-[Debian/Ubuntu]
+[Debian/Ubuntu]  
 ```
 $ sudo update-rc.d redis defaults 20
 $ sudo sysv-rc-conf --list redis
