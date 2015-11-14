@@ -37,7 +37,9 @@ $ sudo vi /etc/init.d/redis
 ```
 [CentOS/Fedora]
 ***
-/# chkconfig: 345 70 15
+...
+# chkconfig: 345 70 15
+...
 ***
 [Debian/Ubuntu]
 ***
