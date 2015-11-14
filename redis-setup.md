@@ -1,9 +1,10 @@
-# redisの導入について
-redisのセットアップについて記載します  
+## redisの導入について
+redisのセットアップについて以下に記載します  
+まず redis を1インスタンス起動させ、その後 3インスタンスの冗長化構成を構築する手順としています  
 
 ### redis のインストール
-redis のホームページからソースをダウンロードして、インストールします  
-下記コマンドのファイル名は、落とすバージョンにあわせて適宜変更してください  
+redis ホームページからソースをダウンロードして、インストールします  
+ファイル名は、落とすバージョンにあわせ適宜変更してください  
 ```
 $ wget http://download.redis.io/releases/redis-2.8.2.tar.gz
 $ tar xzf redis-2.8.*.tar.gz
@@ -11,10 +12,11 @@ $ cd redis-2.8.*
 $ make
 $ sudo make install
 ```
-なおインストール先を変更する場合は、redis-2.8.*/src 配下の Makefile を手動で変更して make します  
+インストール先を変更する場合は、redis-2.8.*/src 配下の Makefile を手動で変更してから make します  
 ```
 PREFIX?=インストール先ディレクトリ名
 ```
+
 ### redis ユーザとグループの作成
 redis インスタンスを起動するユーザとグループを作成します  
 ログインの必要性はないので、nologin を指定します  
@@ -33,7 +35,7 @@ $ sudo vi /etc/init.d/redis
 ```
 [CentOS/Fedora]
 ***
-# chkconfig: 345 70 15
+¥# chkconfig: 345 70 15
 ***
 [Debian/Ubuntu]
 ***
