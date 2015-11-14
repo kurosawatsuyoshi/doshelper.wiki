@@ -12,7 +12,7 @@ $ cd redis-2.8.*
 $ make
 $ sudo make install
 ```
-インストール先を変更する場合は、redis-2.8.*/src 配下の Makefile を手動で変更してから make します  
+デフォルトは /usr/local/bin/ に導入されるので、インストール先を変更したい場合は、redis-2.8.*/src 配下の Makefile を手動で変更してから make します  
 ```
 PREFIX?=インストール先ディレクトリ名
 ```
@@ -25,24 +25,77 @@ $ sudo groupadd redis
 $ sudo useradd -s /sbin/nologin -M -g redis redis
 ```
 
+### redis のログ出力先を作成
+ログの出力先を作成し、redis ユーザに書き込み権限を付与します  
+```
+$ sudo mkdir /var/log/redis
+$ sudo chmod 755 /var/log/redis
+$ sudo chown redis:redis /var/log/redis
+```
+
+### redis 設定ファイルの作成
+用意された設定ファイルをコピーして利用します  
+のちに、1台のサーバで（ポートを変更して redis を）複数インスタンス起動させるため、混乱を避けるために設定ファイル格納用のディレクトリを新規に作成し、起動ポート名でファイル名を作成します  
+```
+$ sudo mkdir /etc/redis
+$ sudo chown redis.redis /etc/redis
+
+$ sudo cp -p ./redis-2.8.*/redis.conf /etc/redis/6379.conf
+$ sudo vi /etc/redis/6379.conf
+```
+変更箇所は以下のとおりです  
+デーモン起動の指定とログ出力場所を変更します  
+また bind にIPアドレスを指定することで接続サーバを制限することが可能です  
+まずは 0.0.0.0 （または bindをコメントアウト） し、無制限接続としておきます  
+```
+daemonize yes
+bind 0.0.0.0
+pidfile /var/run/redis_6379.pid
+logfile "/var/log/redis/6379.log"
+```
+### redis の起動確認
+redis を起動します
+```
+$ sudo -u redis sh -c "/usr/local/bin/redis-server /etc/redis/6379.conf"
+$ ps -e | grep redis
+  3706 ?  00:00:00 redis-server　　★ 出力されることを確認します
+```
+redis に接続します
+```
+$ /usr/local/bin/redis-cli -p 6379
+```
+
+redis の PING コマンドで起動と接続を確認します  
+```
+127.0.0.1:6379> ping
+PONG　　　★ PONG が返却されることを確認します
+```
+
+redis サーバを終了させます
+```
+127.0.0.1:6379> shutdown
+127.0.0.1:6379> ping
+127.0.0.1:6379> exit
+$ ps -e | grep redis　　★ なにも出力されないことを確認します
+```
+
 ### 自動起動スクリプト
-用意された自動起動スクリプトをコピーして、自動起動を設定します  
+用意された自動起動スクリプトをコピーし、自動起動の設定をおこないます  
 ※ インストールしただけでは自動起動しません  
 
-以下は、CentOSにて init.d を利用するケースです  
-chkconfig の起動/終了の順番は、環境に合わせ適宜変更してください  
 ```
 $ sudo cp -p ./redis-2.8.*/utils/redis_init_script /etc/init.d/redis
 $ sudo vi /etc/init.d/redis
 ```
-[CentOS/Fedora]
+起動/終了の順番は、環境にあわせて適宜変更してください  
+[CentOS5/6,Fedora]
 ```
 # chkconfig: 345 70 15
 ```
 [Debian/Ubuntu]
 ```
 ### BEGIN INIT INFO
-# Provides: redis
+# Provides: redis6379
 # Required-Start: $syslog $remote_fs bootlogs
 # Required-Stop: $syslog $remote_fs
 # Should-Start: $local_fs
@@ -52,37 +105,53 @@ $ sudo vi /etc/init.d/redis
 ### END INIT INFO
 ```
 
-    sudo mkdir /etc/redis
-    sudo chown redis.redis /etc/redis
+スクリプトで起動と終了ができることを確認します
+```
+$ sudo /etc/init.d/redis start
+$ ps -e | grep redis
+$ /usr/local/bin/redis-cli -p 6379
+127.0.0.1:6379> ping
+PONG
+127.0.0.1:6379> exit
 
-    sudo cp -p /home/coco/Downloads/redis-2.8.*/redis.conf /etc/redis/6379.conf
-    sudo vi /etc/redis/6379.conf
-    daemonize yes
-    bind 0.0.0.0
-    pidfile /var/run/redis_6379.pid
-    logfile "/var/log/redis/6379.log"
+$ sudo /etc/init.d/redis stop
+Stopping ...
+Redis stopped
+$ ps -e | grep redis
+$ /usr/local/bin/redis-cli -p 6379
+Could not connect to Redis at 127.0.0.1:6379: Connection refused
+```
 
-    ログ出力先を確保
-    sudo mkdir /var/log/redis
-    sudo chmod 755 /var/log/redis
-    sudo chown redis:redis /var/log/redis
+### redis の自動起動登録
+[CentOS5/6,Fedora]
+```
+$ sudo chkconfig redis on
+$ chkconfig --list | grep redis
+redis  0:off  1:off  2:on  3:on  4:on  5:on  6:off
+```
+[Debian/Ubuntu]
+```
+$ sudo update-rc.d redis defaults 20
+$ sudo sysv-rc-conf --list redis
+redis  0:off  1:off  2:on  3:on  4:on  5:on  6:off
+```
 
-    起動確認
-    sudo service redis start
-    redis-cli info | grep redis_version
-    sudo service redis stop
+### メモリオーバーコミットの設定
+Linux では実メモリーとスワップ領域を使い切った場合にメモリ確保プロセスを強制終了させる仕様があります（OOMKiller）  
+```
+0：空き容量がなければ実行中のプロセスを強制終了する（デフォルト）
+1：制限ギリギリまでメモリがあるように振る舞い、確保できなければ実行中のプロセスを強制終了する
+2：空き容量がない場合はエラーを発生させる
+```
+redis はデータ永続化（AOF ログ保存）の際、格納するデータの2倍のメモリを要求します  
+もしメモリの確保（allocate）に失敗した場合、エラーが発生し、OOMKiller のデフォルト設定ではプロセスが強制終了させられます  
+Apacheプロセスの停止をよってエラーを発生させるためのカーネル設定を実施します  
+```
+$ sudo vi /etc/sysctl.conf
+$ vm.overcommit_memory = 2
+```
 
-    自動起動登録
-    sudo update-rc.d redis defaults 20
-    sudo sysv-rc-conf --list redis
-
-    ls /etc/rc2.d
-
-### メモリオーバーコミットのセット
-
-    sudo vi /etc/sysctl.conf
-    vm.overcommit_memory = 1
-
+以下、これから記載予定
 
 ## redis 冗長化構成
 redis インスタンスを、redis-sentinel で死活監視＆自動フェールオーバできるようにします  
