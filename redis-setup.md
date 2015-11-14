@@ -36,13 +36,11 @@ $ sudo cp -p ./redis-2.8.*/utils/redis_init_script /etc/init.d/redis
 $ sudo vi /etc/init.d/redis
 ```
 [CentOS/Fedora]
-***
-...
+```
 # chkconfig: 345 70 15
-...
-***
+```
 [Debian/Ubuntu]
-***
+```
 ### BEGIN INIT INFO
 # Provides: redis
 # Required-Start: $syslog $remote_fs bootlogs
@@ -52,7 +50,7 @@ $ sudo vi /etc/init.d/redis
 # Default-Start: 2 3 4 5
 # Default-Stop: 0 1 6
 ### END INIT INFO
-***
+```
 
     sudo mkdir /etc/redis
     sudo chown redis.redis /etc/redis
