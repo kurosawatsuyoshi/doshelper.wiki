@@ -121,7 +121,8 @@ $ ps -e | grep redis
 $ sudo cp -p ./redis-2.8.*/utils/redis_init_script /etc/init.d/redis
 $ sudo vi /etc/init.d/redis
 ```
-起動/終了の順番は、環境にあわせて適宜変更してください  
+設定方法はOS環境にあわせ適宜変更してください  
+
 [CentOS5/6,Fedora]  
 ```
 # chkconfig: 345 70 15
