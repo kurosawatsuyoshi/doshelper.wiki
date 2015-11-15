@@ -1,7 +1,7 @@
 各OSで redis をパッケージインストールするには、各種リポジトリの導入が必要となります  
 以下に各リポジトリの導入方法を記載します  
 
-## CentOS
+## CentOS/Fedora
 ### remi リポジトリの導入
 remi リポジトリの導入有無を確認し、導入されていなければ以下で導入します  
 ```
@@ -41,6 +41,7 @@ $ grep enabled /etc/yum.repos.d/remi.repo
 $ grep enabled /etc/yum.repos.d/epel.repo
 ```
 
+## Debian/Ubuntu
 ### dotdeb リポジトリの導入
 Debian系で redis を導入するには dotdeb リポジトリが必要です  
 ```
