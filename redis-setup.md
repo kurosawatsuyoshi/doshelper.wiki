@@ -91,7 +91,7 @@ $ tail -30 /var/log/redis/6379.log
 $
 ```
 
-redis に接続します  
+redis にローカルから接続します  
 ```
 $ /usr/local/bin/redis-cli -p 6379
 ```
@@ -103,7 +103,7 @@ OK
 127.0.0.1:6379> ping
 PONG
 ```
-
+  
 redis サーバを終了させます  
 PING コマンドで返却されないこと、ps コマンドで出力されないことを確認します  
 ```
