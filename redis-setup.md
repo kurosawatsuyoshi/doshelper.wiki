@@ -45,11 +45,13 @@ $ sudo vi /etc/redis/6379.conf
 ```
 デーモン起動の指定と、ログの出力場所を設定します  
 bind はIPアドレスをセットすることで、接続するサーバを制限することが可能です  
-構築時は 0.0.0.0 （またはコメントアウト） とし、接続制限を無効としておきます  
-※ のちに iptables または bind で接続サーバを制限します  
+セキュリティを確保するため、構築時は 127.0.0.1（ローカルのみ）とし、接続制限をかけておきます  
+また接続時のパスワードもあわせて指定しておきましょう  
+※ 接続サーバを制限は、冗長化構築時に iptables または bind で再度見直します  
 ```
 daemonize yes
-bind 0.0.0.0
+bind 127.0.0.1
+requirepass hoge　　　★ パスワードです 適当に変更してください
 pidfile /var/run/redis_6379.pid
 logfile "/var/log/redis/6379.log"
 ```
@@ -94,8 +96,10 @@ redis に接続します
 $ /usr/local/bin/redis-cli -p 6379
 ```
 
-PING コマンドでPONGが返却されることを確認します  
+パスワード入力後、PING コマンドで PONG が返却されることを確認します  
 ```
+127.0.0.1:6379> auth hoge
+OK
 127.0.0.1:6379> ping
 PONG
 ```
@@ -104,8 +108,9 @@ redis サーバを終了させます
 PING コマンドで返却されないこと、ps コマンドで出力されないことを確認します  
 ```
 127.0.0.1:6379> shutdown
-127.0.0.1:6379> ping
-127.0.0.1:6379> exit
+not connected> ping
+Could not connect to Redis at 127.0.0.1:6379: Connection refused
+not connected> exit
 $ ps -e | grep redis
 ```
 
@@ -139,6 +144,8 @@ $ sudo vi /etc/init.d/redis
 $ sudo /etc/init.d/redis start
 $ ps -e | grep redis
 $ /usr/local/bin/redis-cli -p 6379
+127.0.0.1:6379> auth hoge
+OK
 127.0.0.1:6379> ping
 PONG
 127.0.0.1:6379> exit
@@ -256,4 +263,5 @@ redis に接続してバージョンを確認します
 $ redis-cli info | grep redis_version
 redis_version:2.8.19
 ```
-
+  
+redis 設定ファイルの作成 の項に沿って設定ファイルを編集し、再起動します  
