@@ -21,33 +21,32 @@ $ sudo rpm --import http://rpms.famillecollet.com/RPM-GPG-KEY-remi
 $ sudo rpm -ivh http://rpms.famillecollet.com/enterprise/remi-release-5.rpm
 ```
 
-なお、remi リポジトリ導入後はyumにて自動探索されるようになります。
-　（yum saerch で remi リポジトリも探しにいきます）
-　各種リポジトリ混在でアプリを導入すると、バージョンが混乱し、他のアプリが
-　インストールできなくなる可能性があるため、利用するときのみ有効にする運用が
-　ベターです。よって自動探索されないよう無効化しておきます。
+### 自動探索の無効化
+remi リポジトリ導入後は、yum で自動探索されるようになりますが、リポジトリが混在するとバージョンの依存関係が発生して、他のアプリがインストールできなくなるケースが生じます  
+よって利用時のみ有効にするため、自動探索を無効化します(--enabledrepoで有効化)  
+```
+$ locate remi.repo
+/etc/yum.repos.d/remi.repo
+$ sudo cp -p /etc/yum.repos.d/remi.repo /etc/yum.repos.d/remi.repo_YYYYMMDD
+$ locate epel.repo
+/etc/yum.repos.d/epel.repo
+$ sudo cp -p /etc/yum.repos.d/epel.repo /etc/yum.repos.d/epel.repo_YYYYMMDD
 
-　リポジトリファイルのバックアップ
-　$ locate remi.repo
-　/etc/yum.repos.d/remi.repo
-　$ sudo cp -p /etc/yum.repos.d/remi.repo /etc/yum.repos.d/remi.repo_YYYYMMDD
-　$ locate epel.repo
-　/etc/yum.repos.d/epel.repo
-　$ sudo cp -p /etc/yum.repos.d/epel.repo /etc/yum.repos.d/epel.repo_YYYYMMDD
+$ sudo sed -e 's/enabled\=1/enabled\=0/' -i /etc/yum.repos.d/remi.repo
+$ sudo sed -e 's/enabled\=1/enabled\=0/' -i /etc/yum.repos.d/epel.repo
+```
+以下で、enable がすべて 0 になっていることを確認します  
+```
+$ grep enabled /etc/yum.repos.d/remi.repo
+$ grep enabled /etc/yum.repos.d/epel.repo
+```
 
-　リポジトリの無効化
-　$ sudo sed -e 's/enabled\=1/enabled\=0/' -i /etc/yum.repos.d/remi.repo
-　$ sudo sed -e 's/enabled\=1/enabled\=0/' -i /etc/yum.repos.d/epel.repo
-　$ grep enabled /etc/yum.repos.d/remi.repo
-　$ grep enabled /etc/yum.repos.d/epel.repo
-　すべての enable が 0 になっていることを確認する
-
-
-## dotdeb リポジトリの導入
-導入には dotdeb リポジトリが必要です  
+### dotdeb リポジトリの導入
+Debian系で redis を導入するには dotdeb リポジトリが必要です  
 ```
 $ sudo sh -c 'echo "deb http://packages.dotdeb.org wheezy all" > /etc/apt/sources.list.d/dotdeb.list'
-    sudo sh -c 'echo "deb-src http://packages.dotdeb.org wheezy all" >> /etc/apt/sources.list.d/dotdeb.list'
-    cd /tmp
-    wget http://www.dotdeb.org/dotdeb.gpg
-    sudo apt-key add dotdeb.gpg
+$ sudo sh -c 'echo "deb-src http://packages.dotdeb.org wheezy all" >> /etc/apt/sources.list.d/dotdeb.list'
+$ cd /tmp
+$ wget http://www.dotdeb.org/dotdeb.gpg
+$ sudo apt-key add dotdeb.gpg
+```
